@@ -12,9 +12,9 @@ their own plots. It has been **live on the office PC since 29 November 2026**.
 |---|---|
 | **Stack** | Python, Odoo 20 Community (ORM, QWeb, OWL 3), PostgreSQL, wkhtmltopdf, PowerShell, GitHub Actions |
 | **Users** | Secretary, general secretary, manager (office) and about 460 members (portal and phone app) |
-| **Size** | 31 printable documents (3 of them full multi-page sets) · 16 data models + 7 wizards · 30 test files with 222 test methods · about 2,000 lines of model code · 40+ module versions |
+| **Size** | 31 printable documents (3 of them full multi-page sets) · 16 data models + 7 wizards · 30+ test files, 260 tests passing on the latest build · about 2,000 lines of model code · 40+ module versions |
 | **Language** | Everything the user sees is Arabic and right-to-left |
-| **Status** | Core system live. Some newer features are finished but not yet merged (see [section 10](#10-status-done-vs-next)) |
+| **Status** | Core system live. The newest features pass the full test suite but are not merged yet (see [section 10](#10-status-done-vs-next)) |
 
 **Contents:** [1 Problem](#1-the-problem) · [2 Features](#2-what-it-does) · [3 Architecture](#3-architecture) ·
 [4 Data model](#4-data-model) · [5 Printing and approvals](#5-printing-and-the-approval-chain) ·
@@ -251,7 +251,7 @@ HTTPS address that works only while the PC is on, and the app tells them when it
 
 | Practice | Detail |
 |---|---|
-| **Tests** | 222 test methods in 30 files (Odoo `TransactionCase`) on a **throwaway database**, never on the live one. Odoo's test teardown can clean the real file store, which is why this rule exists. A guard hook blocks the dangerous commands. |
+| **Tests** | 260 tests (Odoo `TransactionCase`) in 30+ files on a **throwaway database**, never on the live one. Odoo's test teardown can clean the real file store, which is why this rule exists. A guard hook blocks the dangerous commands. |
 | **CI** | GitHub Actions on every push and pull request, about 20 seconds, with read-only permissions. Checks: Python compiles, XML and JSON are valid, Odoo 20 traps (old `<tree>`, old constraints), Arabic report charset, access file format, manifest, **no personal data tracked in git**. The full Odoo suite runs on the laptop because it needs Odoo and PostgreSQL. |
 | **Backups** | Daily database dump plus file store, 14 days kept. A health check reports backup age and size (a drop of more than 20% is suspicious) every working day. An encrypted offsite copy to a cloud drive is built and waiting for setup. |
 | **Deploys** | One script: refuses unpushed code, then the office PC pulls (read-only deploy key, it can never push), stops the service, upgrades the module, starts, and scans the log for errors. |
@@ -270,14 +270,16 @@ HTTPS address that works only while the PC is on, and the app tells them when it
 - Daily backup, health check, deploy and move scripts, CI
 - Data imported from paper: national IDs, handover papers and boundaries, each with a review sheet first
 
-**Finished but in review (pull requests open, not merged yet):**
+**Finished and tested, waiting for my merge (one combined pull request, version 1.45):**
 
 - Server-side validation of approvals (described above)
 - Print serial number and reprint button, change history on members and plots, archive instead of delete
-- Tests for the three test files that had never been registered, plus a CI check for that
+- Three test files that had never been registered, plus a CI check so that cannot happen again
+- Map improvements that only existed on my laptop: road colour, a cleaner map, owner names on zoom
 
-I am being straight about one thing: those branches were written without a full Odoo test run in the cloud
-environment, so the full suite must run on my laptop before merging. Until then they are not live.
+The full Odoo suite passes on my laptop's test database for that build (260 tests, 0 failures; the live version
+passes 202). The code was written with an AI assistant in a cloud session that has no Odoo, so the real test run
+on my machine is what I rely on. These changes are not live until I merge and deploy them.
 
 **Planned, not built:**
 
